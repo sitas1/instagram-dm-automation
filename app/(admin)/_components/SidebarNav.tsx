@@ -9,9 +9,11 @@ import {
   Users,
   Activity,
   ClipboardCheck,
+  LogOut,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { logout } from "@/app/login/actions";
 
 const NAV_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
@@ -48,6 +50,15 @@ export function SidebarNav() {
           </Link>
         );
       })}
+      <form action={logout}>
+        <button
+          type="submit"
+          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <LogOut className="size-4 shrink-0" strokeWidth={2} />
+          Sign out
+        </button>
+      </form>
     </nav>
   );
 }
