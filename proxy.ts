@@ -7,7 +7,9 @@ export const config = {
     "/contacts/:path*",
     "/activity/:path*",
     "/accounts/:path*",
+    "/app-review/:path*",
     "/api/accounts/:path*",
+    "/api/instagram/connect",
   ],
 };
 

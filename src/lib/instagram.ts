@@ -63,6 +63,30 @@ export function sendPrivateReply(
   });
 }
 
+export function sendDirectMessage(
+  accessToken: string,
+  igUserId: string,
+  recipientIgUserId: string,
+  message: string,
+) {
+  return graphApiPost(`${igUserId}/messages`, accessToken, {
+    recipient: JSON.stringify({ id: recipientIgUserId }),
+    message: JSON.stringify({ text: message }),
+  });
+}
+
+export function setCommentHidden(accessToken: string, commentId: string, hide: boolean) {
+  return graphApiPost(commentId, accessToken, { hide: String(hide) });
+}
+
+export async function deleteComment(accessToken: string, commentId: string) {
+  const params = new URLSearchParams({ access_token: accessToken });
+  const res = await fetch(`${GRAPH_API_BASE}/${commentId}?${params.toString()}`, { method: "DELETE" });
+  const data = (await res.json().catch(() => ({}))) as GraphApiErrorBody & Record<string, unknown>;
+  if (!res.ok) throw new GraphApiError(data?.error?.message ?? `Graph API request failed with status ${res.status}`, res.status, data);
+  return data;
+}
+
 // Resposta publica visivel no proprio comentario.
 export function postPublicReply(accessToken: string, commentId: string, message: string) {
   return graphApiPost(`${commentId}/replies`, accessToken, { message });
@@ -105,3 +129,19 @@ export async function listRecentMedia(
 
   return data.data ?? [];
 }
+
+export const FACEBOOK_LOGIN_SCOPES = [
+  "public_profile",
+  "pages_show_list",
+  "pages_read_engagement",
+  "instagram_basic",
+  "instagram_manage_comments",
+  "instagram_manage_messages",
+] as const;
+
+export async function subscribeInstagramWebhooks(accessToken: string, igUserId: string) {
+  return graphApiPost(`${igUserId}/subscribed_apps`, accessToken, {
+    subscribed_fields: "comments,messages",
+  });
+}
+

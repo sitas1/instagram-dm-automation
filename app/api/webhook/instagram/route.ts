@@ -21,10 +21,18 @@ interface InstagramChange {
   value?: InstagramCommentValue;
 }
 
+interface InstagramMessagingEvent {
+  sender?: { id?: string };
+  recipient?: { id?: string };
+  timestamp?: number;
+  message?: { mid?: string; text?: string; is_echo?: boolean };
+}
+
 interface InstagramEntry {
   id?: string;
   time?: number;
   changes?: InstagramChange[];
+  messaging?: InstagramMessagingEvent[];
 }
 
 interface InstagramWebhookPayload {
@@ -122,6 +130,14 @@ async function processWebhookPayload(payload: InstagramWebhookPayload) {
         `Webhook Instagram: entry.id ${entry.id} nao corresponde a nenhuma ig_account ativa cadastrada -- evento descartado`,
       );
       continue;
+    }
+
+    for (const event of entry.messaging ?? []) {
+      try {
+        await processDirectMessage(db, account, event);
+      } catch (error) {
+        console.error("Falha ao processar DM do webhook Instagram", error);
+      }
     }
 
     for (const change of entry.changes ?? []) {
@@ -306,6 +322,7 @@ async function processAutomationMatch(
     }).catch(() => undefined);
     return;
   }
+
   try {
     if (!account.accessToken) {
       throw new Error("Conta Instagram sem access token configurado");
@@ -374,4 +391,21 @@ async function processAutomationMatch(
       });
     }
   }
+}
+
+
+async function processDirectMessage(db: Db, account: IgAccount, event: InstagramMessagingEvent) {
+  const senderId = event.sender?.id;
+  const text = event.message?.text?.slice(0, MAX_COMMENT_TEXT_LENGTH);
+  if (!senderId || !text || event.message?.is_echo || senderId === account.igUserId) return;
+  const [contact] = await db.insert(contacts).values({ igAccountId: account.id, igUserId: senderId })
+    .onConflictDoUpdate({ target: [contacts.igAccountId, contacts.igUserId], set: {} }).returning();
+  await db.insert(activityLog).values({
+    igAccountId: account.id,
+    contactId: contact.id,
+    eventType: "dm_received",
+    commentText: text,
+    detail: event.message?.mid ?? null,
+    metadata: { senderId, timestamp: event.timestamp ?? null },
+  });
 }

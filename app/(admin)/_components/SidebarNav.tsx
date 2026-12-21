@@ -8,6 +8,7 @@ import {
   Zap,
   Users,
   Activity,
+  ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ const NAV_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/automations", label: "Automações", icon: Zap },
   { href: "/contacts", label: "Contatos", icon: Users },
   { href: "/activity", label: "Atividade", icon: Activity },
+  { href: "/app-review", label: "App Review", icon: ClipboardCheck },
 ];
 
 export function SidebarNav() {

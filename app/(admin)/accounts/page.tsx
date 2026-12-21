@@ -41,12 +41,15 @@ export default async function AccountsPage() {
         title="Contas do Instagram"
         description="Contas conectadas que recebem comentários e enviam DMs automaticamente."
         action={
-          <Button asChild size="sm">
+          <div className="flex gap-2">
+          <Button asChild size="sm"><a href="/api/instagram/connect">Connect Instagram</a></Button>
+          <Button asChild variant="outline" size="sm">
             <Link href="/accounts/new">
               <Plus className="size-4" />
               Nova conta
             </Link>
           </Button>
+          </div>
         }
       />
 
