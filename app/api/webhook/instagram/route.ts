@@ -422,7 +422,7 @@ async function processDirectMessage(db: Db, account: IgAccount, event: Instagram
   const text = event.message?.text?.slice(0, MAX_COMMENT_TEXT_LENGTH);
   if (!senderId || !text || event.message?.is_echo || senderId === account.igUserId) return;
   const [contact] = await db.insert(contacts).values({ igAccountId: account.id, igUserId: senderId })
-    .onConflictDoUpdate({ target: [contacts.igAccountId, contacts.igUserId], set: {} }).returning();
+    .onConflictDoUpdate({ target: [contacts.igAccountId, contacts.igUserId], set: { igUserId: senderId } }).returning();
   await db.insert(activityLog).values({
     igAccountId: account.id,
     contactId: contact.id,
