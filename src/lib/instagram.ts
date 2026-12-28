@@ -145,3 +145,9 @@ export async function subscribeInstagramWebhooks(accessToken: string, igUserId: 
   });
 }
 
+export async function subscribePageWebhooks(accessToken: string, pageId: string) {
+  return graphApiPost(`${pageId}/subscribed_apps`, accessToken, {
+    subscribed_fields: "messages,messaging_postbacks,message_echoes",
+  });
+}
+

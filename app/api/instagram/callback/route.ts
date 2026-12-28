@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/src/db";
 import { igAccounts } from "@/src/db/schema";
-import { subscribeInstagramWebhooks } from "@/src/lib/instagram";
+import { subscribeInstagramWebhooks, subscribePageWebhooks } from "@/src/lib/instagram";
 import {
   INSTAGRAM_OAUTH_STATE_COOKIE,
   instagramRedirectUri,
@@ -93,6 +93,7 @@ export async function GET(request: NextRequest) {
     let webhookWarning = false;
     try {
       await subscribeInstagramWebhooks(selected.access_token, igUserId);
+      if (selected.id) await subscribePageWebhooks(selected.access_token, selected.id);
     } catch (error) {
       webhookWarning = true;
       console.error("Instagram webhook subscription failed", error instanceof Error ? error.message : "unknown");
