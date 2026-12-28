@@ -119,11 +119,34 @@ async function processWebhookPayload(payload: InstagramWebhookPayload) {
     // veio o evento -- nao existe mais uma conta global fixa.
     if (!entry.id) continue;
 
-    const [account] = await db
+    let [account] = await db
       .select()
       .from(igAccounts)
       .where(eq(igAccounts.igUserId, entry.id))
       .limit(1);
+
+    // Messaging webhooks can arrive with the Facebook Page ID in entry.id,
+    // while comments arrive with the Instagram account ID. Resolve the
+    // account from the message recipient, and fall back to the only active
+    // account when the Page ID is not stored yet.
+    if (!account && entry.messaging?.length) {
+      const recipientId = entry.messaging.find((event) => event.recipient?.id)?.recipient?.id;
+      if (recipientId) {
+        [account] = await db
+          .select()
+          .from(igAccounts)
+          .where(eq(igAccounts.igUserId, recipientId))
+          .limit(1);
+      }
+      if (!account) {
+        const activeAccounts = await db
+          .select()
+          .from(igAccounts)
+          .where(eq(igAccounts.active, true))
+          .limit(2);
+        if (activeAccounts.length === 1) account = activeAccounts[0];
+      }
+    }
 
     if (!account || !account.active) {
       console.warn(
