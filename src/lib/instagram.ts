@@ -57,7 +57,7 @@ export function sendPrivateReply(
   commentId: string,
   message: string,
 ) {
-  return graphApiPost(`${igUserId}/messages`, accessToken, {
+  return graphApiPost(`me/messages`, accessToken, {
     recipient: JSON.stringify({ comment_id: commentId }),
     message: JSON.stringify({ text: message }),
   });
@@ -69,7 +69,7 @@ export function sendDirectMessage(
   recipientIgUserId: string,
   message: string,
 ) {
-  return graphApiPost(`${igUserId}/messages`, accessToken, {
+  return graphApiPost(`me/messages`, accessToken, {
     recipient: JSON.stringify({ id: recipientIgUserId }),
     message: JSON.stringify({ text: message }),
   });
